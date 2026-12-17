@@ -6,7 +6,10 @@
    • Задачі проєкту — звичайні задачі з полями projectId і stageId (без етапу — stageId: null).
      Вони лишаються в «Задачах», на Головній і в «Плані дня».
    • Етап готовий сам, коли всі його задачі виконані, або вручну (done: true).
-   • Поточний етап — перший незавершений. Прогрес проєкту — за задачами (без задач — за етапами).
+   • Поточний етап — перший незавершений.
+   • Відсоток (пункт 13, 17.12.2026, версія 2026.12.17-1) — pctOf: кожен етап важить однаково, частка етапу
+     ділиться порівну між його задачами; готовий етап (і галочкою) — уся частка; порожній не готовий — 0;
+     задачі «Без етапу» не рахуються. Проєкт без етапів — за задачами. 100 % — лише коли все готово.
    • Перенесення дедлайну етапу → «Зсунути наступні етапи?» (разом з датами їхніх задач).
    • Етап 2 (2026.11.15-3): шар «Проєкти» в Календарі (calendarItems — дедлайни етапів і ◆ проєкту;
      галочка — етап готовий, перетягування — новий дедлайн), блок «Проєкти» на Головній (homeCard),
@@ -113,6 +116,27 @@ window.CRM = window.CRM || {};
   }
 
   /**
+   * Відсоток проєкту (пункт 13, 2026.12.17-1).
+   * З етапами: кожен етап — 100 % / кількість етапів; частка етапу ділиться порівну між його задачами;
+   * готовий етап (усі задачі виконано або галочка) — уся частка; етап без задач, ще не готовий, — 0;
+   * задачі «Без етапу» не рахуються. Без етапів — виконані задачі / усі задачі.
+   * Поки не все готово, округлення не дає 100 % (99,6 → 99).
+   */
+  function pctOf(rows, totalTasks, doneTasks) {
+    let raw;
+    let finished;
+    if (rows.length) {
+      raw = rows.reduce((sum, r) => sum + (r.isDone ? 1 : r.total ? r.done / r.total : 0), 0) / rows.length * 100;
+      finished = rows.every((r) => r.isDone);
+    } else {
+      raw = totalTasks ? doneTasks / totalTasks * 100 : 0;
+      finished = totalTasks > 0 && doneTasks === totalTasks;
+    }
+    const v = Math.round(raw);
+    return v >= 100 && !finished ? 99 : v;
+  }
+
+  /**
    * Усе про проєкт одним обʼєктом.
    * → { p, status, stages: [{ s, i, start, end, total, done, open, auto, manual, isDone, doneAt, overdue, left, tasks, openTasks, doneTasks }],
    *     cur, curIdx, loose, doneStages, totalTasks, doneTasks, pct, deadline, start, overdue, next }
@@ -152,7 +176,7 @@ window.CRM = window.CRM || {};
     const totalTasks = tasks.length;
     const doneTasks = tasks.filter((t) => t.done).length;
     const doneStages = rows.filter((r) => r.isDone).length;
-    const pct = totalTasks ? Math.round(doneTasks / totalTasks * 100) : rows.length ? Math.round(doneStages / rows.length * 100) : 0;
+    const pct = pctOf(rows, totalTasks, doneTasks);
     const ends = rows.map((r) => r.end).filter(Boolean).sort();
     const deadline = p.deadline || ends[ends.length - 1] || null;
     // Початок проєкту: найраніша з дат створення, початків і кінців етапів
@@ -1362,7 +1386,7 @@ window.CRM = window.CRM || {};
 
   CRM.projects = {
     all, get, open, statusOf, statusLabel, stagesOf, colorId, colorOf, nextColor, COLORS, STATUSES,
-    tasksOf, stageIdOf, projectOfTask, info, stageStart, leftText, rangeText, stageWhen, stageLine, subText,
+    tasksOf, stageIdOf, projectOfTask, info, pctOf, stageStart, leftText, rangeText, stageWhen, stageLine, subText,
     normUrl, hostOf, linkLabel, linksOf, hasNotes,
     patchProject, patchStage, setStageDone, shiftAfter, shiftScope, askShift, moveStageEnd, moveStage, removeStage, setStatus,
     addTask, assignTask, removeProject, snapshot, restoreSnapshot,

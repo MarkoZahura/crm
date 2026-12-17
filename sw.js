@@ -18,8 +18,8 @@
 'use strict';
 
 // ---- АВТОМАТИЧНИЙ БЛОК (tests/make-sw.js) ----
-const VERSION = '2026.11.16-1';
-const BUILD = '4aa2c88f46b0';
+const VERSION = '2026.12.17-1';
+const BUILD = '0819fb5fc3b7';
 const FILES = {
   'css/base.css': '188bcc6c14604a80',
   'css/components.css': '6f13608de3ce397b',
@@ -78,8 +78,8 @@ const FILES = {
   'js/profile.js': '9f2414496bc75691',
   'js/program.js': 'e494a90a106525b7',
   'js/programs.js': '4238a00f6fb4f30e',
-  'js/projects.js': 'e6ce383a29d98548',
-  'js/pwa.js': 'b9775206f51d3b7d',
+  'js/projects.js': '5124474992e9f9c7',
+  'js/pwa.js': '332435013051f827',
   'js/quick.js': '73ef3cf522a0b8d8',
   'js/quotes.js': '14bb729fc22a8264',
   'js/search.js': 'b6d692ed7659fc8a',
